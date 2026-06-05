@@ -15,3 +15,6 @@ Thumbs.db
 
 # Editor
 .vscode/
+
+# Lokale Claude-Einstellungen (nicht teilen)
+.claude/settings.local.json

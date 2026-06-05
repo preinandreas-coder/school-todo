@@ -1,7 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "PowerShell($paths = @\\(\"$env:USERPROFILE\\\\.claude.json\",\"$env:USERPROFILE\\\\.claude\\\\settings.json\",\"$env:USERPROFILE\\\\.claude\\\\plugins\",\"$env:APPDATA\\\\Claude\",\"$env:APPDATA\\\\claude-code\"\\); foreach \\($p in $paths\\) { if \\(Test-Path $p\\) { \"EXISTS: $p\" } else { \"missing: $p\" } })"
-    ]
-  }
-}
