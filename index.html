@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School-ToDo</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #1e2233;
+    --muted: #7a8194;
+    --line: #e6e9f0;
+    --primary: #4f7cff;
+    --primary-dark: #3a63e0;
+    --green: #2ec26a;
+    --red: #ff5a5a;
+    --amber: #ffb020;
+    --shadow: 0 2px 12px rgba(40,50,90,0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161f;
+      --card: #1d2030;
+      --text: #e8eaf2;
+      --muted: #9097ab;
+      --line: #2c3043;
+      --shadow: 0 2px 14px rgba(0,0,0,0.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary), #7a5cff);
+    color: #fff;
+    padding: 28px 20px 22px;
+    box-shadow: var(--shadow);
+  }
+  header .wrap { max-width: 880px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 1.7rem; display: flex; align-items: center; gap: 10px; }
+  header p { margin: 4px 0 0; opacity: 0.9; font-size: 0.92rem; }
+  .stats { display: flex; gap: 18px; margin-top: 16px; flex-wrap: wrap; }
+  .stat { background: rgba(255,255,255,0.16); border-radius: 12px; padding: 8px 16px; backdrop-filter: blur(4px); }
+  .stat b { font-size: 1.3rem; display: block; }
+  .stat span { font-size: 0.78rem; opacity: 0.9; }
+
+  main { max-width: 880px; margin: 0 auto; padding: 22px 20px 60px; }
+
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .card h2 { margin: 0 0 14px; font-size: 1.05rem; }
+
+  form .row { display: flex; flex-wrap: wrap; gap: 10px; }
+  label { font-size: 0.78rem; color: var(--muted); display: block; margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.92rem;
+    font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+  .field { flex: 1 1 160px; }
+  .field.wide { flex: 2 1 260px; }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 9px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    font-family: inherit;
+    transition: background .15s, transform .05s;
+  }
+  button:active { transform: translateY(1px); }
+  .btn-primary { background: var(--primary); color: #fff; padding: 11px 22px; }
+  .btn-primary:hover { background: var(--primary-dark); }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  .toolbar .field { flex: 1 1 130px; }
+
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  li.task {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    background: var(--card);
+    border-left: 4px solid var(--line);
+    transition: opacity .2s;
+  }
+  li.task.prio-hoch { border-left-color: var(--red); }
+  li.task.prio-mittel { border-left-color: var(--amber); }
+  li.task.prio-niedrig { border-left-color: var(--green); }
+  li.task.done { opacity: 0.55; }
+  li.task.done .title { text-decoration: line-through; }
+
+  .check {
+    appearance: none;
+    width: 22px; height: 22px;
+    min-width: 22px;
+    border: 2px solid var(--muted);
+    border-radius: 50%;
+    cursor: pointer;
+    margin-top: 2px;
+    position: relative;
+  }
+  .check:checked { background: var(--green); border-color: var(--green); }
+  .check:checked::after {
+    content: "✓"; color: #fff; font-size: 14px; font-weight: bold;
+    position: absolute; top: -1px; left: 3px;
+  }
+  .task-body { flex: 1; min-width: 0; }
+  .title { font-weight: 600; word-break: break-word; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; font-size: 0.76rem; }
+  .tag { padding: 2px 9px; border-radius: 20px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+  .tag.subject { background: rgba(79,124,255,0.12); color: var(--primary); border-color: transparent; }
+  .tag.due { font-weight: 600; }
+  .tag.due.overdue { background: rgba(255,90,90,0.15); color: var(--red); border-color: transparent; }
+  .tag.due.soon { background: rgba(255,176,32,0.18); color: #c98800; border-color: transparent; }
+  .note { margin-top: 6px; font-size: 0.84rem; color: var(--muted); white-space: pre-wrap; word-break: break-word; }
+
+  .del {
+    background: transparent; color: var(--muted); font-size: 1.2rem;
+    padding: 2px 8px; border-radius: 8px; line-height: 1;
+  }
+  .del:hover { background: rgba(255,90,90,0.15); color: var(--red); }
+
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+  .empty .big { font-size: 2.5rem; }
+
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 10px 0 30px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>📚 School-ToDo</h1>
+    <p>Deine Hausaufgaben & Aufgaben — alles an einem Ort.</p>
+    <div class="stats">
+      <div class="stat"><b id="stat-open">0</b><span>offen</span></div>
+      <div class="stat"><b id="stat-done">0</b><span>erledigt</span></div>
+      <div class="stat"><b id="stat-overdue">0</b><span>überfällig</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Neue Aufgabe -->
+  <section class="card">
+    <h2>➕ Neue Aufgabe</h2>
+    <form id="add-form">
+      <div class="row">
+        <div class="field wide">
+          <label for="f-title">Aufgabe *</label>
+          <input id="f-title" type="text" placeholder="z. B. Mathe-Arbeitsblatt S. 42" required>
+        </div>
+        <div class="field">
+          <label for="f-subject">Fach</label>
+          <input id="f-subject" type="text" list="subjects" placeholder="z. B. Mathe" autocomplete="off">
+          <datalist id="subjects"></datalist>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div class="field">
+          <label for="f-due">Fällig am</label>
+          <input id="f-due" type="date">
+        </div>
+        <div class="field">
+          <label for="f-prio">Priorität</label>
+          <select id="f-prio">
+            <option value="niedrig">Niedrig</option>
+            <option value="mittel" selected>Mittel</option>
+            <option value="hoch">Hoch</option>
+          </select>
+        </div>
+        <div class="field wide">
+          <label for="f-note">Notiz (optional)</label>
+          <input id="f-note" type="text" placeholder="Details, Seitenzahlen, …">
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <button type="submit" class="btn-primary">Hinzufügen</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Filter -->
+  <section class="card">
+    <div class="toolbar">
+      <div class="field">
+        <label for="filter-status">Anzeigen</label>
+        <select id="filter-status">
+          <option value="alle">Alle</option>
+          <option value="offen" selected>Nur offene</option>
+          <option value="erledigt">Nur erledigte</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-subject">Fach</label>
+        <select id="filter-subject"><option value="alle">Alle Fächer</option></select>
+      </div>
+      <div class="field">
+        <label for="sort-by">Sortieren</label>
+        <select id="sort-by">
+          <option value="due">Nach Fälligkeit</option>
+          <option value="prio">Nach Priorität</option>
+          <option value="created">Nach Erstellung</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Liste -->
+  <ul id="list" class="list"></ul>
+  <div id="empty" class="empty" style="display:none">
+    <div class="big">🎉</div>
+    <p>Keine Aufgaben hier. Genieß die Pause!</p>
+  </div>
+</main>
+
+<footer>Gespeichert lokal in deinem Browser · School-ToDo</footer>
+
+<script>
+(function () {
+  "use strict";
+  const STORE_KEY = "school-todo:v1";
+  const PRIO_ORDER = { hoch: 0, mittel: 1, niedrig: 2 };
+
+  let tasks = load();
+
+  // --- Elemente ---
+  const $ = (id) => document.getElementById(id);
+  const form = $("add-form");
+  const listEl = $("list");
+  const emptyEl = $("empty");
+  const filterStatus = $("filter-status");
+  const filterSubject = $("filter-subject");
+  const sortBy = $("sort-by");
+
+  // --- Speicher ---
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
+    catch (e) { return []; }
+  }
+  function save() {
+    localStorage.setItem(STORE_KEY, JSON.stringify(tasks));
+  }
+
+  // --- Helfer ---
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function daysUntil(dateStr) {
+    if (!dateStr) return null;
+    const today = new Date(todayStr() + "T00:00:00");
+    const due = new Date(dateStr + "T00:00:00");
+    return Math.round((due - today) / 86400000);
+  }
+  function formatDue(dateStr) {
+    const d = daysUntil(dateStr);
+    if (d === null) return "";
+    if (d < 0) return "überfällig (" + Math.abs(d) + " T.)";
+    if (d === 0) return "heute fällig";
+    if (d === 1) return "morgen fällig";
+    const [y, m, day] = dateStr.split("-");
+    return day + "." + m + "." + y;
+  }
+  function dueClass(t) {
+    if (t.done || !t.due) return "";
+    const d = daysUntil(t.due);
+    if (d < 0) return "overdue";
+    if (d <= 2) return "soon";
+    return "";
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => (
+      { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+    ));
+  }
+
+  // --- Render ---
+  function render() {
+    // Fächer für Datalist + Filter sammeln
+    const subjects = [...new Set(tasks.map(t => t.subject).filter(Boolean))].sort();
+    $("subjects").innerHTML = subjects.map(s => `<option value="${esc(s)}">`).join("");
+    const curSubjFilter = filterSubject.value;
+    filterSubject.innerHTML = '<option value="alle">Alle Fächer</option>' +
+      subjects.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+    filterSubject.value = subjects.includes(curSubjFilter) || curSubjFilter === "alle" ? curSubjFilter : "alle";
+
+    // Statistik
+    const open = tasks.filter(t => !t.done).length;
+    const done = tasks.filter(t => t.done).length;
+    const overdue = tasks.filter(t => !t.done && t.due && daysUntil(t.due) < 0).length;
+    $("stat-open").textContent = open;
+    $("stat-done").textContent = done;
+    $("stat-overdue").textContent = overdue;
+
+    // Filtern
+    let view = tasks.slice();
+    if (filterStatus.value === "offen") view = view.filter(t => !t.done);
+    else if (filterStatus.value === "erledigt") view = view.filter(t => t.done);
+    if (filterSubject.value !== "alle") view = view.filter(t => t.subject === filterSubject.value);
+
+    // Sortieren
+    view.sort((a, b) => {
+      if (a.done !== b.done) return a.done ? 1 : -1; // erledigte ans Ende
+      if (sortBy.value === "prio") return PRIO_ORDER[a.prio] - PRIO_ORDER[b.prio];
+      if (sortBy.value === "created") return b.created - a.created;
+      // due (Standard): ohne Datum ans Ende
+      if (!a.due && !b.due) return b.created - a.created;
+      if (!a.due) return 1;
+      if (!b.due) return -1;
+      return a.due.localeCompare(b.due);
+    });
+
+    listEl.innerHTML = "";
+    emptyEl.style.display = view.length ? "none" : "block";
+
+    for (const t of view) {
+      const li = document.createElement("li");
+      li.className = "task prio-" + t.prio + (t.done ? " done" : "");
+      const dc = dueClass(t);
+      li.innerHTML = `
+        <input type="checkbox" class="check" ${t.done ? "checked" : ""} aria-label="Erledigt">
+        <div class="task-body">
+          <div class="title">${esc(t.title)}</div>
+          <div class="meta">
+            ${t.subject ? `<span class="tag subject">${esc(t.subject)}</span>` : ""}
+            ${t.due ? `<span class="tag due ${dc}">📅 ${esc(formatDue(t.due))}</span>` : ""}
+            <span class="tag">${t.prio === "hoch" ? "🔴 Hoch" : t.prio === "mittel" ? "🟡 Mittel" : "🟢 Niedrig"}</span>
+          </div>
+          ${t.note ? `<div class="note">${esc(t.note)}</div>` : ""}
+        </div>
+        <button class="del" title="Löschen" aria-label="Löschen">✕</button>
+      `;
+      li.querySelector(".check").addEventListener("change", () => toggle(t.id));
+      li.querySelector(".del").addEventListener("click", () => remove(t.id));
+      listEl.appendChild(li);
+    }
+  }
+
+  // --- Aktionen ---
+  function add(data) {
+    tasks.push({
+      id: uid(),
+      title: data.title,
+      subject: data.subject,
+      due: data.due,
+      prio: data.prio,
+      note: data.note,
+      done: false,
+      created: Date.now()
+    });
+    save(); render();
+  }
+  function toggle(id) {
+    const t = tasks.find(x => x.id === id);
+    if (t) { t.done = !t.done; save(); render(); }
+  }
+  function remove(id) {
+    tasks = tasks.filter(x => x.id !== id);
+    save(); render();
+  }
+
+  // --- Events ---
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = $("f-title").value.trim();
+    if (!title) return;
+    add({
+      title,
+      subject: $("f-subject").value.trim(),
+      due: $("f-due").value,
+      prio: $("f-prio").value,
+      note: $("f-note").value.trim()
+    });
+    form.reset();
+    $("f-prio").value = "mittel";
+    $("f-title").focus();
+  });
+
+  [filterStatus, filterSubject, sortBy].forEach(el => el.addEventListener("change", render));
+
+  // Min-Datum = heute (verhindert versehentliche Vergangenheit, aber nicht erzwungen)
+  $("f-due").setAttribute("min", "2000-01-01");
+
+  render();
+})();
+</script>
+</body>
+</html>

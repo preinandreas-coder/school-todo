@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#3a2b6b">
+<title>School-ToDo · Widget-Vorschau</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Roboto", -apple-system, "Segoe UI", system-ui, sans-serif;
+    color: #fff;
+    /* Android-typischer Wallpaper-Verlauf */
+    background: linear-gradient(160deg, #5b6cff 0%, #7a4fe0 45%, #b94fc0 80%, #ff7a9c 100%);
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+  .hint {
+    text-align: center; font-size: 12px; padding: 8px; background: rgba(0,0,0,.25);
+    color: #fff; letter-spacing: .3px;
+  }
+  .screen { padding: 14px 16px 28px; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* Statusleiste */
+  .statusbar { display: flex; justify-content: space-between; align-items: center; font-size: 13px; opacity: .95; padding: 4px 4px 0; }
+  .statusbar .right { display: flex; gap: 6px; align-items: center; }
+
+  /* Uhr */
+  .clock { text-align: center; margin: 18px 0 6px; }
+  .clock .time { font-size: 64px; font-weight: 200; line-height: 1; letter-spacing: 1px; }
+  .clock .date { font-size: 14px; opacity: .92; margin-top: 2px; }
+
+  .section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: .8; margin: 22px 4px 8px; }
+
+  /* ---------- Widget (medium 4x3) ---------- */
+  .widget {
+    background: rgba(255,255,255,.94);
+    color: #1e2233;
+    border-radius: 24px;
+    padding: 14px 15px 8px;
+    box-shadow: 0 10px 28px rgba(0,0,0,.22);
+  }
+  .w-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .w-head .title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+  .w-head .badge { font-size: 12px; color: #fff; background: #4f7cff; border-radius: 20px; padding: 3px 10px; font-weight: 600; }
+  .w-row {
+    display: flex; align-items: center; gap: 12px; padding: 11px 2px;
+    border-top: 1px solid #eef0f5;
+  }
+  .w-row:first-of-type { border-top: none; }
+  .chk {
+    width: 24px; height: 24px; min-width: 24px; border: 2px solid #c2c8d6; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; transition: all .15s; cursor: pointer;
+  }
+  .chk.on { background: #2ec26a; border-color: #2ec26a; }
+  .chk.on svg { display: block; } .chk svg { display: none; }
+  .w-txt { flex: 1; min-width: 0; }
+  .w-txt .t { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .w-txt .sub { font-size: 11.5px; color: #8a90a2; margin-top: 2px; }
+  .w-row.done .w-txt .t { text-decoration: line-through; color: #9097ab; }
+  .w-time { font-size: 11px; font-weight: 700; color: #8a90a2; white-space: nowrap; }
+  .w-time.over { color: #ff5a5a; }
+  .w-time.today { color: #c98800; }
+  .w-foot { text-align: center; font-size: 11px; color: #aab0c0; padding: 8px 0 4px; }
+
+  /* ---------- Widget klein (2x2) ---------- */
+  .small-wrap { display: flex; gap: 14px; align-items: flex-start; }
+  .widget.small { width: 50%; padding: 13px; }
+  .widget.small .w-head .title { font-size: 14px; }
+  .widget.small .w-row { padding: 8px 0; gap: 9px; }
+  .widget.small .chk { width: 20px; height: 20px; min-width: 20px; }
+  .widget.small .w-txt .t { font-size: 12.5px; }
+
+  /* App-Dock (Deko) */
+  .dock { margin-top: auto; display: flex; justify-content: space-around; padding-top: 26px; }
+  .app { width: 52px; height: 52px; border-radius: 16px; background: rgba(255,255,255,.22); display: flex; align-items: center; justify-content: center; font-size: 24px; backdrop-filter: blur(6px); }
+  .app.brand { background: linear-gradient(135deg,#4f7cff,#7a5cff); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+    background: rgba(20,22,31,.92); color: #fff; padding: 11px 18px; border-radius: 24px; font-size: 13px;
+    opacity: 0; transition: all .25s; pointer-events: none; box-shadow: 0 6px 20px rgba(0,0,0,.3);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+  <div class="hint">📱 School-ToDo · Widget-Vorschau (Beispiel) — tippe die Kästchen an</div>
+  <div class="screen">
+
+    <div class="statusbar">
+      <span>📚 School-ToDo</span>
+      <span class="right">📶 🔋 87%</span>
+    </div>
+
+    <div class="clock">
+      <div class="time" id="clk">7:41</div>
+      <div class="date" id="dt">Freitag, 5. Juni</div>
+    </div>
+
+    <!-- Großes Widget -->
+    <div class="section-label">Widget – mittel (4 × 3)</div>
+    <div class="widget" id="bigw">
+      <div class="w-head">
+        <div class="title">📚 Meine Aufgaben</div>
+        <div class="badge"><span id="cnt">3</span> offen</div>
+      </div>
+      <!-- Zeilen werden per JS erzeugt -->
+      <div id="rows"></div>
+      <div class="w-foot">Frau Berger · zuletzt aktualisiert 7:39</div>
+    </div>
+
+    <!-- Kleines Widget -->
+    <div class="section-label">Widget – klein (2 × 2)</div>
+    <div class="small-wrap">
+      <div class="widget small">
+        <div class="w-head"><div class="title">📚 ToDo</div></div>
+        <div class="w-row">
+          <div class="chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="w-txt"><div class="t">Klassenarbeit 7b</div></div>
+        </div>
+        <div class="w-row">
+          <div class="chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="w-txt"><div class="t">Hefte 5a</div></div>
+        </div>
+      </div>
+      <div style="width:50%; font-size:12px; opacity:.9; padding-top:6px; line-height:1.5">
+        Es gibt verschiedene Größen.<br>Das große Widget zeigt mehr Details, das kleine passt in eine Ecke.
+      </div>
+    </div>
+
+    <div class="dock">
+      <div class="app">📞</div>
+      <div class="app">💬</div>
+      <div class="app brand">📚</div>
+      <div class="app">📷</div>
+      <div class="app">⚙️</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const tasks = [
+      { t: "Klassenarbeit 7b vorbereiten", sub: "Mathematik · 7b", time: "heute 08:00", cls: "over", done: false },
+      { t: "Hefte 5a einsammeln",          sub: "Deutsch · 5a",    time: "morgen",      cls: "today", done: false },
+      { t: "Elternbrief Ausflug",          sub: "Klasse 6c",       time: "08.06.",      cls: "",      done: false },
+      { t: "Noten Deutsch eintragen",      sub: "erledigt 14:22",  time: "✓",           cls: "",      done: true  },
+    ];
+
+    const rowsEl = document.getElementById("rows");
+    const check = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    function render() {
+      rowsEl.innerHTML = "";
+      let open = 0;
+      tasks.forEach((task, i) => {
+        if (!task.done) open++;
+        const row = document.createElement("div");
+        row.className = "w-row" + (task.done ? " done" : "");
+        row.innerHTML =
+          '<div class="chk' + (task.done ? " on" : "") + '" data-i="' + i + '">' + check + '</div>' +
+          '<div class="w-txt"><div class="t">' + task.t + '</div><div class="sub">' + task.sub + '</div></div>' +
+          '<div class="w-time ' + task.cls + '">' + task.time + '</div>';
+        rowsEl.appendChild(row);
+      });
+      document.getElementById("cnt").textContent = open;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1600);
+    }
+
+    rowsEl.addEventListener("click", (e) => {
+      const c = e.target.closest(".chk");
+      if (!c) return;
+      const i = +c.dataset.i;
+      tasks[i].done = !tasks[i].done;
+      if (tasks[i].done) { tasks[i].time = "✓"; tasks[i].sub = "gerade erledigt"; tasks[i].cls = ""; toast("✓ Aufgabe abgehakt"); }
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School-ToDo · GUI-Beispiele</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #eef1f7;
+    color: #1e2233;
+    padding: 28px;
+  }
+  h1.page { font-size: 1.5rem; margin-bottom: 4px; }
+  p.sub { color: #7a8194; margin-bottom: 26px; }
+  .grid { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+  .col { display: flex; flex-direction: column; gap: 10px; }
+  .label-tag {
+    display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: .4px;
+    text-transform: uppercase; color: #4f7cff; background: #e5ecff;
+    padding: 4px 10px; border-radius: 20px; align-self: flex-start;
+  }
+  .caption { font-size: .82rem; color: #7a8194; max-width: 360px; }
+
+  /* ---------- Desktop window ---------- */
+  .window {
+    width: 420px; background: #fff; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(40,50,90,.16);
+  }
+  .titlebar { background: #f0f2f8; padding: 9px 14px; display: flex; gap: 7px; align-items: center; border-bottom: 1px solid #e6e9f0; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+  .titlebar span { margin-left: 8px; font-size: .8rem; color: #7a8194; }
+  .win-body { padding: 18px; }
+  .win-head { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: .73rem; color: #7a8194; margin-bottom: 4px; font-weight: 600; }
+  .field .inp {
+    border: 1px solid #e0e4ee; border-radius: 9px; padding: 9px 11px; font-size: .88rem;
+    background: #f7f9fc; color: #1e2233; display: flex; align-items: center; justify-content: space-between;
+  }
+  .field .inp.placeholder { color: #aab0c0; }
+  .two { display: flex; gap: 10px; }
+  .two .field { flex: 1; }
+  .ico { opacity: .55; }
+  .btn { background: #4f7cff; color: #fff; border-radius: 9px; padding: 11px; text-align: center; font-weight: 700; font-size: .9rem; margin-top: 4px; }
+
+  /* ---------- Phone ---------- */
+  .phone {
+    width: 290px; height: 600px; background: #fff; border-radius: 36px; padding: 12px;
+    box-shadow: 0 12px 36px rgba(40,50,90,.22); border: 9px solid #1d2030; position: relative;
+  }
+  .notch { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: 110px; height: 22px; background: #1d2030; border-radius: 0 0 14px 14px; z-index: 5; }
+  .screen { width: 100%; height: 100%; border-radius: 26px; overflow: hidden; display: flex; flex-direction: column; background: #f4f6fb; }
+  .app-bar { background: linear-gradient(135deg,#4f7cff,#7a5cff); color: #fff; padding: 30px 18px 16px; }
+  .app-bar h2 { font-size: 1.15rem; } .app-bar small { opacity: .85; font-size: .76rem; }
+  .app-list { flex: 1; overflow: hidden; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+  .titem { background: #fff; border-radius: 12px; padding: 11px 12px; display: flex; gap: 10px; box-shadow: 0 2px 8px rgba(40,50,90,.06); border-left: 4px solid #ffb020; }
+  .titem.hi { border-left-color: #ff5a5a; } .titem.lo { border-left-color: #2ec26a; }
+  .titem.done { opacity: .55; } .titem.done .t-title { text-decoration: line-through; }
+  .chk { width: 22px; height: 22px; min-width: 22px; border: 2px solid #c2c8d6; border-radius: 50%; margin-top: 1px; }
+  .chk.on { background: #2ec26a; border-color: #2ec26a; position: relative; }
+  .chk.on::after { content:"✓"; color:#fff; font-size:13px; font-weight:bold; position:absolute; top:0; left:3px; }
+  .t-title { font-weight: 600; font-size: .9rem; }
+  .t-meta { font-size: .72rem; color: #8a90a2; margin-top: 3px; display: flex; gap: 7px; flex-wrap: wrap; }
+  .t-meta .due { color: #c98800; font-weight: 600; }
+  .t-meta .due.over { color: #ff5a5a; }
+  .fab { position: absolute; bottom: 22px; right: 22px; width: 52px; height: 52px; border-radius: 50%; background: #4f7cff; color: #fff; font-size: 1.8rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(79,124,255,.5); }
+
+  /* ---------- Widget on wallpaper ---------- */
+  .wall {
+    width: 290px; height: 330px; border-radius: 28px; overflow: hidden; position: relative;
+    background: linear-gradient(160deg,#6a8dff,#9b6cff 60%,#c06bd8);
+    box-shadow: 0 12px 36px rgba(40,50,90,.22); padding: 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .wclock { position: absolute; top: 14px; left: 0; right: 0; text-align: center; color: #fff; }
+  .wclock b { font-size: 2.4rem; font-weight: 300; display: block; line-height: 1; }
+  .wclock span { font-size: .78rem; opacity: .9; }
+  .widget {
+    width: 100%; background: rgba(255,255,255,.92); border-radius: 18px; padding: 12px 13px;
+    backdrop-filter: blur(8px); box-shadow: 0 6px 20px rgba(0,0,0,.18); margin-top: 30px;
+  }
+  .w-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+  .w-head b { font-size: .9rem; } .w-head .cnt { font-size: .72rem; color: #7a8194; }
+  .w-row { display: flex; gap: 9px; align-items: center; padding: 6px 0; border-top: 1px solid #eef0f5; }
+  .w-row:first-of-type { border-top: none; }
+  .w-chk { width: 19px; height: 19px; min-width: 19px; border: 2px solid #b9bfce; border-radius: 6px; }
+  .w-chk.on { background: #2ec26a; border-color: #2ec26a; position: relative; }
+  .w-chk.on::after { content:"✓"; color:#fff; font-size:12px; font-weight:bold; position:absolute; top:-1px; left:2px; }
+  .w-txt { font-size: .82rem; font-weight: 500; flex: 1; }
+  .w-row.done .w-txt { text-decoration: line-through; color: #9097ab; }
+  .w-time { font-size: .68rem; color: #8a90a2; }
+  .w-time.over { color: #ff5a5a; font-weight: 700; }
+</style>
+</head>
+<body>
+  <h1 class="page">📚 School-ToDo — GUI-Beispiele</h1>
+  <p class="sub">Entwürfe / Mockups · 1 = Desktop-Eingabe (HTML) · 2 = Android-App · 3 = Home-Screen-Widget</p>
+
+  <div class="grid">
+
+    <!-- 1. DESKTOP -->
+    <div class="col">
+      <span class="label-tag">1 · Desktop (HTML)</span>
+      <div class="window">
+        <div class="titlebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span>School-ToDo.html</span></div>
+        <div class="win-body">
+          <div class="win-head">➕ Neue Aufgabe</div>
+          <div class="field">
+            <label>Aufgabe</label>
+            <div class="inp">Mathe — Arbeitsblatt S. 42 korrigieren</div>
+          </div>
+          <div class="field">
+            <label>Klasse / Fach</label>
+            <div class="inp">7b · Mathematik</div>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label>📅 Fällig am</label>
+              <div class="inp">06.06.2026 <span class="ico">▾</span></div>
+            </div>
+            <div class="field">
+              <label>🕐 Uhrzeit</label>
+              <div class="inp">08:00 <span class="ico">▾</span></div>
+            </div>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label>🔔 Erinnerung am</label>
+              <div class="inp">05.06.2026 <span class="ico">▾</span></div>
+            </div>
+            <div class="field">
+              <label>🕐 Uhrzeit</label>
+              <div class="inp">18:00 <span class="ico">▾</span></div>
+            </div>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label>✅ Erledigt am</label>
+              <div class="inp placeholder">— offen —</div>
+            </div>
+            <div class="field">
+              <label>🕐 Uhrzeit</label>
+              <div class="inp placeholder">—</div>
+            </div>
+          </div>
+          <div class="btn">Aufgabe speichern</div>
+        </div>
+      </div>
+      <p class="caption">Schnelle Eingabe am PC. Jede Zeit als Datum **und** Uhrzeit. „Erledigt" wird automatisch gesetzt, sobald abgehakt — oder manuell eingetragen.</p>
+    </div>
+
+    <!-- 2. ANDROID APP -->
+    <div class="col">
+      <span class="label-tag">2 · Android-App</span>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="app-bar">
+            <h2>📚 Meine Aufgaben</h2>
+            <small>3 offen · 1 überfällig</small>
+          </div>
+          <div class="app-list">
+            <div class="titem hi">
+              <div class="chk"></div>
+              <div>
+                <div class="t-title">Klassenarbeit 7b vorbereiten</div>
+                <div class="t-meta"><span class="due over">📅 heute 08:00 · überfällig</span><span>🔔 gestern 18:00</span></div>
+              </div>
+            </div>
+            <div class="titem">
+              <div class="chk"></div>
+              <div>
+                <div class="t-title">Hefte 5a einsammeln</div>
+                <div class="t-meta"><span class="due">📅 morgen 10:15</span></div>
+              </div>
+            </div>
+            <div class="titem lo">
+              <div class="chk"></div>
+              <div>
+                <div class="t-title">Elternbrief Ausflug schreiben</div>
+                <div class="t-meta"><span>📅 08.06. 12:00</span><span>🔔 07.06. 16:00</span></div>
+              </div>
+            </div>
+            <div class="titem done">
+              <div class="chk on"></div>
+              <div>
+                <div class="t-title">Noten Deutsch eintragen</div>
+                <div class="t-meta"><span>✅ erledigt 03.06. 14:22</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="fab">+</div>
+        </div>
+      </div>
+      <p class="caption">Liste aller Aufgaben, Tippen auf den Kreis = abhaken (setzt Erledigt-Zeit). „+" für neue Aufgabe auch mobil.</p>
+    </div>
+
+    <!-- 3. WIDGET -->
+    <div class="col">
+      <span class="label-tag">3 · Home-Screen-Widget</span>
+      <div class="wall">
+        <div class="wclock"><b>7:41</b><span>Donnerstag, 4. Juni</span></div>
+        <div class="widget">
+          <div class="w-head"><b>📚 ToDo</b><span class="cnt">3 offen</span></div>
+          <div class="w-row">
+            <div class="w-chk"></div>
+            <div class="w-txt">Klassenarbeit 7b vorbereiten</div>
+            <div class="w-time over">heute 08:00</div>
+          </div>
+          <div class="w-row">
+            <div class="w-chk"></div>
+            <div class="w-txt">Hefte 5a einsammeln</div>
+            <div class="w-time">morgen</div>
+          </div>
+          <div class="w-row">
+            <div class="w-chk"></div>
+            <div class="w-txt">Elternbrief Ausflug</div>
+            <div class="w-time">08.06.</div>
+          </div>
+          <div class="w-row done">
+            <div class="w-chk on"></div>
+            <div class="w-txt">Noten Deutsch eintragen</div>
+            <div class="w-time">✓</div>
+          </div>
+        </div>
+      </div>
+      <p class="caption">Direkt am Startbildschirm. Antippen der Checkbox hakt die Aufgabe ab — ohne die App zu öffnen (native, via Jetpack Glance).</p>
+    </div>
+
+  </div>
+</body>
+</html>
